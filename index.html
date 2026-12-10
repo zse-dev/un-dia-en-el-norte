@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un día en el norte – 音読練習</title>
+<meta name="claude:search" content="An interactive Spanish reading-practice page for the text ‘Un día en el norte’. Learners tap play buttons to hear each phrase, sentence, difficult word and example word read aloud in Spanish, with Japanese translations under every line. It looks like a warm red-and-cream phrasebook with tabs for each paragraph and the café dialogue, and a slow/normal speed switch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Noto+Sans+JP:wght@400;700&display=swap">
+<style>
+/* VOICE: friendly, encouraging, classroom-to-pocket.
+   IDEA: a travel phrasebook – each sentence a page you can listen to.
+   PICTURE: the sentence itself, large, with play buttons on every line.
+   COLOUR and TYPE: Spanish red + cream + saffron; Fredoka for Spanish, Noto Sans JP for Japanese.
+   LAYOUT: sticky header with tabs and speed; one column of sentence cards; words below each sentence. */
+:root{color-scheme:light dark;--bg:light-dark(#FBF6EE,#1E1412);--card:light-dark(#F2E7D6,#2E211D);--ink:light-dark(#2B1B17,#F5EDE3);--mut:light-dark(#5A4A42,#CDBDB0);--red:light-dark(#B5122B,#F0566B);--redbg:#B5122B;--gold:#F2B630;--line:light-dark(#D9C9B4,#4A3832)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Noto Sans JP',system-ui,sans-serif;overflow-x:clip}
+.es{font-family:'Fredoka','Noto Sans JP',system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--redbg);color:#FBF6EE;box-shadow:0 2px 12px #0003}
+.top{max-width:980px;margin:auto;padding:14px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.05;font-weight:700}
+.top h1 small{display:block;font:500 14px/1.4 'Noto Sans JP',sans-serif;opacity:.9;margin-top:4px}
+.speed{display:flex;background:#0003;border-radius:999px;padding:4px}
+.speed button{border:0;background:none;color:#FBF6EE;padding:8px 16px;border-radius:999px;min-height:40px;font-size:15px}
+.speed button[aria-pressed=true]{background:var(--gold);color:#2B1B17;font-weight:700}
+nav{max-width:980px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:4px max(4vw,16px) 12px;scrollbar-width:none}
+nav a{flex:none;color:#FBF6EE;text-decoration:none;padding:8px 16px;border-radius:999px;border:1.5px solid #fff6;font:500 16px 'Fredoka',sans-serif;min-height:40px;display:flex;align-items:center}
+nav a[aria-current=page]{background:#FBF6EE;color:var(--redbg);border-color:#FBF6EE;font-weight:700}
+@media(max-width:600px){.top h1 small{display:none}.top{padding-top:10px}}
+#warn{display:none;max-width:980px;margin:12px auto 0;padding:12px 16px;border-radius:12px;background:var(--gold);color:#2B1B17;font-size:15px}
+</style>
+<header>
+<div class="top">
+<h1 class="es">Un día en el norte<small>音読練習 · ▶ を押して、スペイン語の発音を聞こう</small></h1>
+<div class="speed" role="group" aria-label="速さ">
+<button id="slow" aria-pressed="true">ゆっくり</button><button id="norm" aria-pressed="false">ふつう</button>
+</div>
+</div>
+<nav id="tabs" aria-label="段落"></nav>
+</header>
+<p id="warn" role="status"></p>
+
+<style>
+main{max-width:980px;margin:auto;padding:24px max(4vw,16px) 64px}
+.intro{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.intro h2{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1;color:var(--red)}
+.big{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--redbg);color:#FBF6EE;padding:12px 22px;font-size:16px;font-weight:700;min-height:48px;box-shadow:0 3px 0 #7a0c1d}
+.big:active{transform:translateY(2px);box-shadow:0 1px 0 #7a0c1d}
+.legend{font-size:14px;color:var(--mut);margin:0 0 20px}
+.legend b{color:var(--red)}
+.sent{background:var(--card);border-radius:20px;padding:20px clamp(16px,3vw,28px) 24px;margin:0 0 24px}
+.shead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.shead span{font:600 15px 'Fredoka',sans-serif;color:var(--red);letter-spacing:.02em}
+.small{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--red);background:none;color:var(--red);border-radius:999px;padding:6px 16px;min-height:44px;font-size:15px;font-weight:700}
+.line{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--redbg);color:#FBF6EE;display:grid;place-items:center;flex:none;box-shadow:0 2px 0 #7a0c1d}
+.play svg{width:18px;height:18px;margin-left:3px}
+.play.on,.small.on,.big.on{background:var(--gold);color:#2B1B17;box-shadow:none}
+.lt{font-size:clamp(22px,3.4vw,30px);line-height:1.3;font-weight:500}
+.lt .hl{color:var(--red);font-weight:700}
+.lt .who{font:500 15px 'Noto Sans JP',sans-serif;color:var(--mut);display:block}
+.lj{font-size:clamp(16px,2.2vw,19px);color:var(--mut);line-height:1.5}
+.line.speaking{background:linear-gradient(90deg,#F2B63033,transparent);border-radius:12px}
+</style>
+<main id="main" aria-live="off"></main>
+
+<style>
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:18px}
+.wc{background:var(--bg);border-radius:16px;overflow:hidden;border:1.5px solid var(--line)}
+.wh{background:var(--redbg);color:#FBF6EE;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.wh .play{background:#FBF6EE;color:var(--redbg);box-shadow:none}
+.wh .play.on{background:var(--gold);color:#2B1B17}
+.ww{font:700 clamp(24px,3vw,30px)/1.1 'Fredoka',sans-serif}
+.wj{font-size:15px;opacity:.92;margin-top:2px}
+.wb{padding:12px 16px 14px}
+.tip{font-size:14px;color:var(--mut);margin:0 0 8px}
+.more{font-size:13px;font-weight:700;color:var(--red);margin:4px 0 2px}
+.ex{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0}
+.ex .play{width:44px;height:44px}
+.ex .play svg{width:15px;height:15px}
+.exs{font:600 22px/1.2 'Fredoka',sans-serif}
+.exj{font-size:14px;color:var(--mut)}
+.wtitle{font-weight:700;font-size:15px;margin:20px 0 0;color:var(--ink)}
+
+footer{max-width:980px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;color:var(--mut)}
+@media(max-width:600px){.line{grid-template-columns:44px minmax(0,1fr)}.play{width:44px;height:44px}}
+</style>
+<footer>音声は端末のスペイン語読み上げ機能を使っています。声や発音は端末によって少し違います。教材：スペイン語音読練習テキスト（改訂版）</footer>
+
+<script>
+{
+const DATA = [{"id": "p1", "tab": "Párrafo 1", "title": "Un día en el norte (1)", "text": "Un jueves de julio por la mañana, Javier llegó a una pequeña ciudad del norte de España. Había salido de Zaragoza a las seis en un tren directo, cuando el cielo aún estaba gris y las calles estaban casi vacías. Durante el viaje vio campos de girasoles, viñedos, ríos tranquilos y pueblos con iglesias antiguas y plazas silenciosas.", "sents": [{"lines": [["Un {j}ueves de {j}ulio por la ma{ñ}ana,", "7月のある木曜日の朝、"], ["{J}avier lle{gó}‿a una pequeña {ci}uda{d}", "ハビエルは小さな町に着いた"], ["del norte de España.", "スペイン北部の"]], "words": [{"w": "jueves · julio", "ja": "木曜日・7月", "tip": "j は口の奥で強くこする [x]。「フ」「ハ」にしない", "ex": [["jamón", "ハム"], ["ajo", "にんにく"], ["viaje", "旅行"]]}, {"w": "llegó‿a una", "ja": "〜に着いた", "tip": "母音をつなげて一息で。強勢は gó", "ex": [["una‿hora", "1時間"], ["mi‿amigo", "私の友達"], ["de‿España", "スペインの"]]}, {"w": "ciudad", "ja": "町・都市", "tip": "ci は舌を歯の間に [θ]。最後の d はごく弱く", "ex": [["gracias", "ありがとう"], ["usted", "あなた"], ["Madrid", "マドリード"]]}]}, {"lines": [["{Había} salido de {Z}aragoza a las seis", "サラゴサを6時に出発していた"], ["en un tren di{rec}to,", "直通列車で"], ["cuando el {ci}elo‿{aún} estaba gris", "空はまだ灰色で"], ["y las calles estaban casi {vacías}.", "通りはほとんど人がいなかった"]], "words": [{"w": "había · aún", "ja": "〜していた・まだ", "tip": "í, ú は独立した音節：ha-bí-a, a-ún, va-cí-as", "ex": [["día", "日"], ["país", "国"], ["todavía", "まだ"]]}, {"w": "Zaragoza · cielo", "ja": "サラゴサ・空", "tip": "z, ci は [θ]：舌先を歯の間に軽く", "ex": [["cerveza", "ビール"], ["plaza", "広場"], ["Barcelona", "バルセロナ"]]}, {"w": "directo", "ja": "直通の", "tip": "子音の間に「ウ」を入れない：di-rec-to", "ex": [["doctor", "医者"], ["actor", "俳優"], ["examen", "試験"]]}]}, {"lines": [["{Du}rante el viaje vio campos de {g}irasoles, ↗", "旅の間、ひまわり畑を見た"], ["viñedos, ↗", "ぶどう畑、"], ["{r}íos tranquilos ↗", "静かな川、"], ["y pueblos con iglesias antiguas ↗", "古い教会のある村、"], ["y plazas silenciosas. ↘", "そして静かな広場を"]], "words": [{"w": "… y plazas silenciosas ↘", "ja": "…そして静かな広場", "tip": "最後の要素（plazas silenciosas）までは声を下げきらない", "ex": [["uno, dos y tres", "1、2、3"], ["café, té y agua", "コーヒー、お茶、水"], ["rojo, blanco y verde", "赤、白、緑"]]}, {"w": "durante", "ja": "〜の間", "tip": "du を「ヅ」にしない", "ex": [["tú", "君"], ["estudiante", "学生"], ["día", "日"]]}, {"w": "girasoles · ríos", "ja": "ひまわり・川", "tip": "gi は [x]。ríos の語頭の r は震え音", "ex": [["gente", "人々"], ["rosa", "バラ"], ["Roma", "ローマ"]]}]}]}, {"id": "p2", "tab": "Párrafo 2", "title": "Un día en el norte (2)", "text": "Al bajar del tren, cruzó la estación con una vieja maleta azul y caminó hacia el centro. En una cafetería cercana pidió café con leche y un pequeño bocadillo de queso. La camarera, una chica joven de voz suave, le preguntó:", "sents": [{"lines": [["A{l} bajar de{l} tre{n},", "列車を降りると"], ["cru{z}ó la estación con una vieja ma{l}eta a{z}u{l}", "古い青いスーツケースを持って駅を横切り"], ["y caminó hacia el centro.", "中心街へ歩いていった"]], "words": [{"w": "maleta · azul", "ja": "スーツケース・青い", "tip": "l は舌先を歯茎につけたまま", "ex": [["hola", "こんにちは"], ["hotel", "ホテル"], ["sol", "太陽"]]}, {"w": "cruzó · azul", "ja": "横切った・青い", "tip": "z は [θ]。cruzó の強勢は zó", "ex": [["zapato", "靴"], ["azúcar", "砂糖"], ["diez", "10"]]}, {"w": "tren", "ja": "列車", "tip": "語末の n は舌先を歯茎に（「ン」にしない）", "ex": [["pan", "パン"], ["jamón", "ハム"], ["estación", "駅"]]}]}, {"lines": [["En una {c}afetería {c}er{c}ana", "近くのカフェで"], ["pidió {c}a{f}é con {l}eche", "カフェオレを頼んだ"], ["y un pequeño boca{d}i{ll}o de {qu}eso.", "それと小さなチーズのサンドイッチを"]], "words": [{"w": "café · cafetería", "ja": "コーヒー・カフェ", "tip": "f は上の歯と下唇で。「フ」にしない", "ex": [["favor", "お願い"], ["foto", "写真"], ["fruta", "果物"]]}, {"w": "cercana", "ja": "近くの", "tip": "ce は [θ]、ca は [k]", "ex": [["cena", "夕食"], ["cine", "映画館"], ["casa", "家"]]}, {"w": "bocadillo · queso", "ja": "サンドイッチ・チーズ", "tip": "d は弱く、ll は「ジョ」に近い。qu の u は読まない", "ex": [["tortilla", "スペイン風オムレツ"], ["calle", "通り"], ["¿qué?", "何？"]]}]}, {"lines": [["La cama{r}e{r}a,", "ウェイトレスが"], ["una {chi}ca {j}oven de {v}oz suave,", "やさしい声の若い女の子で"], ["le p{r}eguntó:", "彼にたずねた"]], "words": [{"w": "camarera", "ja": "ウェイトレス", "tip": "r は2つとも1回だけはじく", "ex": [["pero", "でも"], ["para", "〜のために"], ["toro", "牛"]]}, {"w": "chica", "ja": "女の子", "tip": "i を無声化しない：chi-ca", "ex": [["chico", "男の子"], ["fácil", "簡単な"], ["visita", "訪問"]]}, {"w": "joven · voz", "ja": "若い・声", "tip": "j は [x]。v は両唇で（英語の v にしない）", "ex": [["vino", "ワイン"], ["vamos", "行こう"], ["junio", "6月"]]}]}]}, {"id": "dialogo", "tab": "Diálogo", "title": "En la cafetería", "text": "—¿De dónde viene usted? —De Zaragoza —dijo Javier. —¿Viaja por trabajo? —No, por placer. Hoy empiezan mis vacaciones. —¡Qué suerte!", "sents": [{"lines": [["Camarera: —¿De dónde viene usted? ↘", "どちらからいらっしゃいましたか？"], ["Javier: —De Zaragoza —dijo Javier. →", "「サラゴサからです」とハビエルは言った"], ["Camarera: —¿Viaja por trabajo? ↗", "お仕事で旅行ですか？"], ["Javier: —No, por placer. Hoy empiezan mis vacaciones. ↘", "いいえ、観光です。今日から休暇なんです"], ["Camarera: —¡Qué suerte! ↘", "いいですね！"]], "words": [{"w": "¿De dónde…? ↘", "ja": "どこから？", "tip": "疑問詞のある質問：文末を下げる", "ex": [["¿Dónde está el baño?", "トイレはどこですか？"], ["¿Cuánto es?", "いくらですか？"], ["¿Qué hora es?", "何時ですか？"]]}, {"w": "¿Viaja…? ↗", "ja": "旅行しますか？", "tip": "はい／いいえの質問：文末を上げる", "ex": [["¿Tiene mesa?", "席はありますか？"], ["¿Habla inglés?", "英語を話しますか？"], ["¿Está libre?", "空いていますか？"]]}, {"w": "¡Qué suerte! ↘", "ja": "いいですね！", "tip": "感嘆文：高く強く始めて下げる", "ex": [["¡Qué bonito!", "なんてきれい！"], ["¡Qué rico!", "おいしい！"], ["¡Perfecto!", "完璧！"]]}], "dialog": true}]}, {"id": "p3", "tab": "Párrafo 3", "title": "Un día en el norte (3)", "text": "Después de desayunar, Javier siguió su paseo por calles estrechas donde las casas tenían balcones de hierro y macetas con flores rojas y amarillas. En una plaza vio a varios niños que jugaban alrededor de una fuente mientras sus padres conversaban tranquilamente bajo la sombra de unos tilos. De repente pasó corriendo un perro y uno de los niños gritó: «¡Cuidado!». Javier quiso hacerle una foto, pero el perro ya se había ido.", "sents": [{"lines": [["Después de desayunar,", "朝食のあと、"], ["Javier siguió su paseo por calles estrechas", "ハビエルは細い通りの散歩を続けた"], ["donde las casas tenían balcones de hie{rr}o", "家々には鉄のバルコニーがあり"], ["y macetas con {fl}ores ro{j}as y amarillas.", "赤や黄色の花の鉢植えがあった"]], "words": [{"w": "hierro", "ja": "鉄", "tip": "rr は舌先を数回ふるわせる", "ex": [["perro", "犬"], ["tierra", "土地"], ["arroz", "米"]]}, {"w": "flores", "ja": "花", "tip": "f と l の間に母音を入れない：flo-res", "ex": [["plato", "皿"], ["libro", "本"], ["problema", "問題"]]}, {"w": "rojas", "ja": "赤い", "tip": "j は口の奥で [x]", "ex": [["hijo", "息子"], ["mujer", "女性"], ["ojo", "目"]]}]}, {"lines": [["En una plaza vio a varios niños", "広場で何人かの子どもたちを見た"], ["que {j}ugaban a{lr}ededor de una {f}uente", "噴水のまわりで遊んでいる"], ["mientras sus padres conversaban tranquilamente", "その間、親たちはのんびり話していた"], ["bajo la sombra de unos {ti}los.", "菩提樹の木陰で"]], "words": [{"w": "alrededor", "ja": "まわりに", "tip": "l の後の r は震え音：al-rre-de-dor", "ex": [["Enrique", "エンリケ（人名）"], ["honrado", "正直な"], ["Israel", "イスラエル"]]}, {"w": "jugaban · fuente", "ja": "遊んでいた・噴水", "tip": "j は奥で [x]、f は歯と唇", "ex": [["jugar", "遊ぶ"], ["juego", "遊び"], ["fuego", "火"]]}, {"w": "tilos", "ja": "菩提樹", "tip": "ti を「チ」にしない", "ex": [["tienda", "店"], ["tiempo", "時間・天気"], ["típico", "典型的な"]]}]}, {"lines": [["De {r}epente pasó co{rr}iendo u{n} pe{rr}o", "突然、1匹の犬が走って通り過ぎた"], ["y uno de los niños gritó:", "子どもの1人が叫んだ"], ["«¡Cuidado!». ↘", "「危ない！」"]], "words": [{"w": "repente · perro", "ja": "突然・犬", "tip": "震え音 r。語頭の r も rr と同じ", "ex": [["río", "川"], ["carro", "荷車・車"], ["Ramón", "ラモン（人名）"]]}, {"w": "un perro", "ja": "1匹の犬", "tip": "p の前の n は唇を閉じて [m]", "ex": [["un poco", "少し"], ["un beso", "キス"], ["con permiso", "失礼します"]]}, {"w": "¡Cuidado! ↘", "ja": "危ない！", "tip": "感嘆文：高く強く始めて下げる", "ex": [["¡Hola!", "こんにちは！"], ["¡Vamos!", "行こう！"], ["¡Perfecto!", "完璧！"]]}]}, {"lines": [["Javier quiso ha{c}erle una foto,", "ハビエルはその写真を撮ろうとしたが"], ["{pero} el {perro} ya se‿había‿ido.", "犬はもう行ってしまっていた"]], "words": [{"w": "pero / perro", "ja": "でも／犬", "tip": "同じ文に両方ある！ pero は1回、perro は震え音", "ex": [["caro / carro", "高い／荷車"], ["coro / corro", "合唱／私は走る"], ["para / parra", "〜のために／ぶどう棚"]]}, {"w": "hacerle", "ja": "（彼に）〜する", "tip": "ce は [θ]", "ex": [["hacer", "する"], ["doce", "12"], ["once", "11"]]}, {"w": "se‿había‿ido", "ja": "行ってしまっていた", "tip": "母音をつなげて一息で", "ex": [["me‿encanta", "大好き"], ["la‿uva", "ぶどう"], ["mi‿hermano", "私の兄弟"]]}]}]}, {"id": "p4", "tab": "Párrafo 4", "title": "Un día en el norte (4)", "text": "Más tarde visitó una magnífica iglesia barroca, famosa por su torre muy alta. Dentro, un guía explicaba a un grupo de turistas europeos la historia de su construcción. Al salir, escuchó el sonido lejano de una guitarra y el murmullo de la gente que llenaba el mercado cercano. Había puestos con verduras frescas de la huerta, cerezas brillantes, queso curado, aceite de oliva y pescado recién llegado del puerto.", "sents": [{"lines": [["Más tarde vi{si}tó una ma{gn}ífica‿iglesia ba{rr}oca,", "その後、彼はすばらしいバロック様式の教会を訪れた"], ["famosa por su to{rr}e muy alta.", "とても高い塔で有名な"]], "words": [{"w": "magnífica", "ja": "すばらしい", "tip": "g の後に「ウ」を入れない：mag-ní-fi-ca", "ex": [["septiembre", "9月"], ["examen", "試験"], ["técnico", "技術者"]]}, {"w": "visitó", "ja": "訪れた", "tip": "i を無声化しない：vi-si-tó", "ex": [["visita", "訪問"], ["música", "音楽"], ["Pacífico", "太平洋"]]}, {"w": "barroca · torre", "ja": "バロック様式の・塔", "tip": "rr は震え音", "ex": [["guitarra", "ギター"], ["cerrado", "閉まっている"], ["Correos", "郵便局"]]}]}, {"lines": [["Dentro,", "中では"], ["un {gu}ía e{xpl}icaba a u{n g}rupo de {tu}ristas europeos", "ガイドがヨーロッパ人観光客の団体に説明していた"], ["la historia de su co{nstr}u{cc}ión.", "その建築の歴史を"]], "words": [{"w": "construcción", "ja": "建設", "tip": "子音の連続に母音を入れない：ex-pli-ca-ba, cons-truc-ción", "ex": [["explicar", "説明する"], ["transporte", "交通"], ["instrucción", "指示"]]}, {"w": "turistas", "ja": "観光客", "tip": "tu を「ツ」にしない", "ex": [["tú", "君"], ["estatua", "像"], ["tubo", "管"]]}, {"w": "guía · un grupo", "ja": "ガイド・団体", "tip": "gu-í-a は3音節。g の前の n は [ŋ]", "ex": [["un gato", "1匹の猫"], ["un coche", "1台の車"], ["tengo", "私は持っている"]]}]}, {"lines": [["Al salir,", "外に出ると"], ["es{cu}chó el sonido le{j}ano de una {gu}ita{rr}a", "遠くのギターの音が聞こえた"], ["y el murmu{ll}o de la {g}ente", "そして人々のざわめきが"], ["que {ll}enaba el mercado cercano.", "近くの市場をにぎわせていた"]], "words": [{"w": "escuchó", "ja": "聞いた", "tip": "u を無声化しない：es-cu-chó", "ex": [["escuchar", "聞く"], ["ocupado", "使用中"], ["disculpe", "すみません"]]}, {"w": "lejano · gente", "ja": "遠い・人々", "tip": "j と ge は [x]", "ex": [["ajo", "にんにく"], ["general", "一般の"], ["Jerez", "ヘレス（地名）"]]}, {"w": "guitarra · llenaba", "ja": "ギター・満たしていた", "tip": "gui の u は読まない（ギ）。ll は [ʝ]", "ex": [["Miguel", "ミゲル（人名）"], ["paella", "パエリア"], ["llave", "鍵"]]}]}, {"lines": [["Había puestos con verduras frescas de la huerta, ↗", "菜園でとれた新鮮な野菜、"], ["{c}ere{z}as brillantes, ↗", "つやつやのさくらんぼ、"], ["queso cura{d}o, ↗", "熟成チーズ、"], ["a{c}eite de oliva ↗", "オリーブオイル、"], ["y pescado {r}ecié{n} llega{d}o del puerto. ↘", "港に着いたばかりの魚の店が並んでいた"]], "words": [{"w": "… y pescado ↘", "ja": "…そして魚", "tip": "最後の pescado… で声を下げる", "ex": [["pan, vino y queso", "パン、ワイン、チーズ"], ["sol, mar y playa", "太陽、海、ビーチ"], ["uno, dos y tres", "1、2、3"]]}, {"w": "cerezas · aceite", "ja": "さくらんぼ・油", "tip": "c, z は [θ]", "ex": [["cebolla", "玉ねぎ"], ["manzana", "りんご"], ["cien", "100"]]}, {"w": "recién · curado", "ja": "〜したばかりの・熟成した", "tip": "語頭 r は震え音、語末 n は歯茎。母音間の d は弱く", "ex": [["restaurante", "レストラン"], ["helado", "アイスクリーム"], ["mercado", "市場"]]}]}]}, {"id": "p5", "tab": "Párrafo 5", "title": "Un día en el norte (5)", "text": "Al caer la tarde subió a una colina desde donde se veía todo el valle. El sol dorado iluminaba los caminos, los tejados y los viñedos, y, aunque hacía calor, una ligera brisa movía las hojas de los árboles. El cielo estaba claro y en el aire solo se oía el canto de los pájaros. Javier pensó que viajar así, observando paisajes, escuchando voces diferentes y hablando con gente desconocida, era una manera sencilla y maravillosa de comprender mejor la lengua y la vida de cada lugar.", "sents": [{"lines": [["Al caer la tarde", "夕方になると"], ["subió‿a una co{l}ina", "彼は丘に登った"], ["desde donde se {veía} to{d}o el va{ll}e.", "そこからは谷全体が見えた"]], "words": [{"w": "colina", "ja": "丘", "tip": "l は舌先をつけたまま", "ex": [["luna", "月"], ["leche", "牛乳"], ["Málaga", "マラガ（地名）"]]}, {"w": "veía", "ja": "見えた", "tip": "í は独立した音節：ve-í-a", "ex": [["María", "マリア（人名）"], ["frío", "寒い"], ["policía", "警察"]]}, {"w": "todo", "ja": "全部", "tip": "母音間の d は弱く（英語 this の th）", "ex": [["nada", "何も〜ない"], ["adiós", "さようなら"], ["cansado", "疲れた"]]}]}, {"lines": [["El sol dorado iluminaba los caminos, ↗", "金色の太陽が道を照らしていた"], ["los tejados ↗", "屋根も"], ["y los viñedos, ↘", "ぶどう畑も"], ["y, {au}nque {hacía} calor,", "暑かったけれど"], ["una ligera brisa {movía} las {h}o{j}as de los árboles.", "そよ風が木々の葉を揺らしていた"]], "words": [{"w": "… y los viñedos ↘", "ja": "…そしてぶどう畑", "tip": "列挙：最後の viñedos で下げる", "ex": [["té, café y leche", "お茶、コーヒー、牛乳"], ["sopa, carne y postre", "スープ、肉、デザート"], ["hoy, mañana y pasado", "今日、明日、あさって"]]}, {"w": "aunque", "ja": "〜だけれど", "tip": "au は1音節で一息に", "ex": [["auto", "車"], ["bueno", "よい"], ["seis", "6"]]}, {"w": "hacía · hojas", "ja": "〜だった・葉", "tip": "í は独立した音節。h は読まない、j は [x]", "ex": [["hola", "こんにちは"], ["hora", "時間"], ["hoy", "今日"]]}]}, {"lines": [["El cielo estaba {cl}aro", "空は晴れていて"], ["y en el‿{ai}re solo se‿{oía}", "聞こえるのは"], ["el canto de los {pá}ja{r}os.", "鳥のさえずりだけだった"]], "words": [{"w": "claro", "ja": "晴れた・明るい", "tip": "c と l の間に母音なし。r は1回", "ex": [["clase", "授業"], ["gracias", "ありがとう"], ["tres", "3"]]}, {"w": "aire · se‿oía", "ja": "空気・聞こえた", "tip": "ai は1音節。se‿o-í-a とつなげる", "ex": [["baile", "踊り"], ["reina", "女王"], ["oír", "聞く"]]}, {"w": "pájaros", "ja": "鳥", "tip": "強勢は pá。r は1回はじく", "ex": [["sábado", "土曜日"], ["música", "音楽"], ["teléfono", "電話"]]}]}, {"lines": [["Javier pensó que viajar así,", "ハビエルは思った、こうして旅をすること——"], ["observando paisajes,", "景色をながめ、"], ["escuchando voces diferentes", "いろいろな声を聞き、"], ["y hablando con gente desconocida,", "知らない人と話すことは、"], ["era una manera sencilla y maravillosa", "シンプルですばらしい方法だと"], ["de comprender mejor la lengua", "言葉をもっとよく理解するための"], ["y la vida de cada lugar.", "そして、それぞれの土地の暮らしを"]], "words": [], "long": true}]}];
+const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1.5v13l11-6.5z"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mark = s => esc(s).replace(/\{(.+?)\}/g, '<span class="hl">$1</span>');
+const clean = s => s.replace(/^[A-Za-zá-ú]+: /, '').replace(/[{}]/g, '').replace(/‿/g, ' ').replace(/[↗↘→]/g, '').replace(/\s·\s|\s\/\s/g, ', ').replace(/…/g, '').replace(/\s+/g, ' ').trim();
+let rate = 0.75, voice = null, cur = null;
+try { if (localStorage.getItem('rate') === '1') rate = 1; } catch (e) {}
+const synth = window.speechSynthesis;
+const warn = document.getElementById('warn');
+function pickVoice() {
+  if (!synth) return;
+  const v = synth.getVoices();
+  voice = v.find(x => /^es[-_]ES/i.test(x.lang)) || v.find(x => /^es/i.test(x.lang)) || null;
+  if (v.length && !voice) { warn.style.display = 'block'; warn.textContent = 'この端末にスペイン語の音声が見つかりません。端末の設定（言語・読み上げ）でスペイン語の音声を追加してください。'; }
+}
+if (!synth) { warn.style.display = 'block'; warn.textContent = 'このブラウザは音声の読み上げに対応していません。Chrome か Safari で開いてください。'; }
+else { pickVoice(); synth.onvoiceschanged = pickVoice; }
+function stop() { if (synth) synth.cancel(); document.querySelectorAll('.on').forEach(b => b.classList.remove('on')); document.querySelectorAll('.speaking').forEach(b => b.classList.remove('speaking')); cur = null; }
+function speakList(texts, btn, rows) {
+  if (!synth) return;
+  const same = cur === btn; stop(); if (same) return;
+  cur = btn; btn.classList.add('on');
+  texts.forEach((t, i) => {
+    const u = new SpeechSynthesisUtterance(clean(t));
+    u.lang = 'es-ES'; if (voice) u.voice = voice; u.rate = rate;
+    u.onstart = () => { document.querySelectorAll('.speaking').forEach(b => b.classList.remove('speaking')); if (rows && rows[i]) rows[i].classList.add('speaking'); };
+    u.onend = () => { if (i === texts.length - 1 && cur === btn) stop(); };
+    synth.speak(u);
+  });
+}
+function setRate(r) {
+  rate = r; try { localStorage.setItem('rate', String(r)); } catch (e) {}
+  document.getElementById('slow').setAttribute('aria-pressed', r < 1);
+  document.getElementById('norm').setAttribute('aria-pressed', r === 1);
+}
+document.getElementById('slow').onclick = () => setRate(0.75);
+document.getElementById('norm').onclick = () => setRate(1);
+setRate(rate);
+
+document.getElementById('tabs').innerHTML = DATA.map(p => `<a href="#${p.id}" data-id="${p.id}">${esc(p.tab)}</a>`).join('');
+
+function wordCard(w, key) {
+  return `<div class="wc"><div class="wh"><button class="play" data-say="${key}" aria-label="${esc(clean(w.w))} を聞く">${PLAY}</button><div><div class="ww">${esc(w.w)}</div><div class="wj">${esc(w.ja)}</div></div></div>
+  <div class="wb"><p class="tip">${esc(w.tip)}</p><p class="more">もっと練習</p>
+  ${w.ex.map((e, i) => `<div class="ex"><button class="play" data-say="${key}-e${i}" aria-label="${esc(clean(e[0]))} を聞く">${PLAY}</button><div><div class="exs">${esc(e[0])}</div><div class="exj">${esc(e[1])}</div></div></div>`).join('')}</div></div>`;
+}
+const SAY = {};
+function render(id) {
+  stop();
+  const p = DATA.find(x => x.id === id) || DATA[0];
+  document.querySelectorAll('#tabs a').forEach(a => a.removeAttribute('aria-current'));
+  document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.id === p.id) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({block: 'nearest', inline: 'center'}); } });
+  for (const k in SAY) delete SAY[k];
+  const allLines = p.sents.flatMap(s => s.lines.map(l => l[0]));
+  SAY.all = allLines;
+  let h = `<div class="intro"><h2 class="es">${esc(p.title)}</h2><button class="big" data-say="all" data-rows="all">${PLAY.replace('aria-hidden', 'width="18" height="18" aria-hidden')} 全部を聞く</button></div>
+  <p class="legend"><b>赤い字</b> ＝ 発音に注意　1行 ＝ 一息で読む　↗ 上げる　↘ 下げる</p>`;
+  p.sents.forEach((s, si) => {
+    const sk = `s${si}`; SAY[sk] = s.lines.map(l => l[0]);
+    const label = s.dialog ? '会話' : s.long ? `文 ${si + 1}（一番長い文）` : `文 ${si + 1}`;
+    h += `<section class="sent" data-sent="${sk}"><div class="shead"><span>${label}</span><button class="small" data-say="${sk}" data-rows="${sk}">${PLAY.replace('aria-hidden', 'width="14" height="14" aria-hidden')} 文を聞く</button></div>`;
+    s.lines.forEach((l, li) => {
+      const lk = `${sk}-l${li}`; SAY[lk] = [l[0]];
+      const m = l[0].match(/^([A-Za-zá-ú]+): (.*)$/);
+      const txt = m ? `<span class="who">${esc(m[1])}</span>${mark(m[2])}` : mark(l[0]);
+      h += `<div class="line"><button class="play" data-say="${lk}" aria-label="この行を聞く">${PLAY}</button><div><div class="lt es">${txt}</div><div class="lj">${esc(l[1])}</div></div></div>`;
+    });
+    if (s.words.length) {
+      h += `<p class="wtitle">単語の練習</p><div class="words">`;
+      s.words.forEach((w, wi) => { const wk = `${sk}-w${wi}`; SAY[wk] = [w.w]; w.ex.forEach((e, ei) => SAY[`${wk}-e${ei}`] = [e[0]]); h += wordCard(w, wk); });
+      h += `</div>`;
+    }
+    h += `</section>`;
+  });
+  document.getElementById('main').innerHTML = h;
+}
+document.getElementById('main').addEventListener('click', e => {
+  const b = e.target.closest('[data-say]'); if (!b) return;
+  const k = b.dataset.say, rk = b.dataset.rows;
+  let rows = null;
+  if (rk === 'all') rows = [...document.querySelectorAll('.line')];
+  else if (rk) rows = [...document.querySelectorAll(`[data-sent="${rk}"] .line`)];
+  else if (b.closest('.line')) rows = [b.closest('.line')];
+  speakList(SAY[k] || [], b, rows);
+});
+const route = () => render((location.hash || '').slice(1) || DATA[0].id);
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+route();
+}
+</script>
+</body>
+</html>
