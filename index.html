@@ -116,18 +116,41 @@ function pickVoice() {
 }
 if (!synth) { warn.style.display = 'block'; warn.textContent = 'このブラウザは音声の読み上げに対応していません。Chrome か Safari で開いてください。'; }
 else { pickVoice(); synth.onvoiceschanged = pickVoice; }
-function stop() { if (synth) synth.cancel(); document.querySelectorAll('.on').forEach(b => b.classList.remove('on')); document.querySelectorAll('.speaking').forEach(b => b.classList.remove('speaking')); cur = null; }
+const live = []; // keep utterances referenced so iOS does not drop them mid-speech
+let seq = 0, unlocked = false;
+function clearUI() { document.querySelectorAll('.on').forEach(b => b.classList.remove('on')); document.querySelectorAll('.speaking').forEach(b => b.classList.remove('speaking')); cur = null; }
+function stop() { seq++; if (synth && (synth.speaking || synth.pending)) synth.cancel(); live.length = 0; clearUI(); }
+function unlock() {
+  // iPhone: speech must first be started inside a tap. Speak a silent, empty utterance once.
+  if (unlocked || !synth) return; unlocked = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'es-ES'; live.push(u); synth.speak(u); } catch (e) {}
+}
+document.addEventListener('touchend', unlock, {once: true, passive: true});
+document.addEventListener('click', unlock, {once: true});
+const IOS_HELP = '音が出ないときは：① iPhone の消音モード（左側のスイッチ／アクションボタン）をオフにする ② 音量を上げる ③「設定 › アクセシビリティ › 読み上げコンテンツ › 声 › スペイン語」で「スペイン語（スペイン）」の声をダウンロードする。';
 function speakList(texts, btn, rows) {
   if (!synth) return;
-  const same = cur === btn; stop(); if (same) return;
+  const same = cur === btn;
+  const busy = synth.speaking || synth.pending;
+  stop(); if (same) return;
+  const my = seq;
   cur = btn; btn.classList.add('on');
-  texts.forEach((t, i) => {
-    const u = new SpeechSynthesisUtterance(clean(t));
-    u.lang = 'es-ES'; if (voice) u.voice = voice; u.rate = rate;
-    u.onstart = () => { document.querySelectorAll('.speaking').forEach(b => b.classList.remove('speaking')); if (rows && rows[i]) rows[i].classList.add('speaking'); };
-    u.onend = () => { if (i === texts.length - 1 && cur === btn) stop(); };
+  let started = false;
+  const say = i => {
+    if (my !== seq) return;
+    if (i >= texts.length) { if (cur === btn) clearUI(); return; }
+    const u = new SpeechSynthesisUtterance(clean(texts[i]));
+    u.lang = 'es-ES'; if (voice) u.voice = voice; u.rate = rate; u.volume = 1;
+    u.onstart = () => { started = true; warn.style.display = 'none'; document.querySelectorAll('.speaking').forEach(b => b.classList.remove('speaking')); if (rows && rows[i]) rows[i].classList.add('speaking'); };
+    u.onend = () => say(i + 1);
+    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled' && my === seq) { clearUI(); warn.style.display = 'block'; warn.textContent = IOS_HELP; } };
+    live.push(u);
+    synth.resume();
     synth.speak(u);
-  });
+  };
+  // Speak inside the tap when possible (iPhone needs this); after a cancel, wait a moment so the new speech is not dropped.
+  if (busy) setTimeout(() => say(0), 120); else say(0);
+  setTimeout(() => { if (!started && my === seq) { warn.style.display = 'block'; warn.textContent = IOS_HELP; } }, 2500);
 }
 function setRate(r) {
   rate = r; try { localStorage.setItem('rate', String(r)); } catch (e) {}
