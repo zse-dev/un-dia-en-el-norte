@@ -95,7 +95,7 @@ main{max-width:980px;margin:auto;padding:24px max(4vw,16px) 64px}
 footer{max-width:980px;margin:auto;padding:0 max(4vw,16px) 40px;font-size:13px;color:var(--mut)}
 @media(max-width:600px){.line{grid-template-columns:44px minmax(0,1fr)}.play{width:44px;height:44px}}
 </style>
-<footer>音声は端末のスペイン語読み上げ機能を使っています。声や発音は端末によって少し違います。教材：スペイン語音読練習テキスト（改訂版）</footer>
+<footer><p id="vstat"></p>音声は端末のスペイン語読み上げ機能を使っています。声や発音は端末によって少し違います。教材：スペイン語音読練習テキスト（改訂版）</footer>
 
 <script>
 {
@@ -112,26 +112,19 @@ function pickVoice() {
   if (!synth) return;
   const v = synth.getVoices();
   voice = v.find(x => /^es[-_]ES/i.test(x.lang)) || v.find(x => /^es/i.test(x.lang)) || null;
+  const vs = document.getElementById('vstat'); if (vs) vs.textContent = `読み上げの声：${voice ? voice.name + '（' + voice.lang + '）' : 'スペイン語の声が見つかりません'} ・ 端末の声の数：${v.length}`;
   if (v.length && !voice) { warn.style.display = 'block'; warn.textContent = 'この端末にスペイン語の音声が見つかりません。端末の設定（言語・読み上げ）でスペイン語の音声を追加してください。'; }
 }
 if (!synth) { warn.style.display = 'block'; warn.textContent = 'このブラウザは音声の読み上げに対応していません。Chrome か Safari で開いてください。'; }
 else { pickVoice(); synth.onvoiceschanged = pickVoice; }
 const live = []; // keep utterances referenced so iOS does not drop them mid-speech
-let seq = 0, unlocked = false;
+let seq = 0;
 function clearUI() { document.querySelectorAll('.on').forEach(b => b.classList.remove('on')); document.querySelectorAll('.speaking').forEach(b => b.classList.remove('speaking')); cur = null; }
 function stop() { seq++; if (synth && (synth.speaking || synth.pending)) synth.cancel(); live.length = 0; clearUI(); }
-function unlock() {
-  // iPhone: speech must first be started inside a tap. Speak a silent, empty utterance once.
-  if (unlocked || !synth) return; unlocked = true;
-  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'es-ES'; live.push(u); synth.speak(u); } catch (e) {}
-}
-document.addEventListener('touchend', unlock, {once: true, passive: true});
-document.addEventListener('click', unlock, {once: true});
 const IOS_HELP = '音が出ないときは：① iPhone の消音モード（左側のスイッチ／アクションボタン）をオフにする ② 音量を上げる ③「設定 › アクセシビリティ › 読み上げコンテンツ › 声 › スペイン語」で「スペイン語（スペイン）」の声をダウンロードする。';
 function speakList(texts, btn, rows) {
   if (!synth) return;
   const same = cur === btn;
-  const busy = synth.speaking || synth.pending;
   stop(); if (same) return;
   const my = seq;
   cur = btn; btn.classList.add('on');
@@ -148,8 +141,10 @@ function speakList(texts, btn, rows) {
     synth.resume();
     synth.speak(u);
   };
-  // Speak inside the tap when possible (iPhone needs this); after a cancel, wait a moment so the new speech is not dropped.
-  if (busy) setTimeout(() => say(0), 120); else say(0);
+  // iPhone: speech must start directly inside the tap, so never delay the first try.
+  say(0);
+  // If iPhone dropped it (it sometimes does right after a cancel), try once more.
+  setTimeout(() => { if (!started && my === seq) { synth.cancel(); live.length = 0; say(0); } }, 700);
   setTimeout(() => { if (!started && my === seq) { warn.style.display = 'block'; warn.textContent = IOS_HELP; } }, 2500);
 }
 function setRate(r) {
